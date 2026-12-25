@@ -35,8 +35,8 @@ npm run dev   # http://localhost:3000
 ```
 
 Demo users (seeded on first boot):
-- `alice@vulnbazaar.test` / `alice123` — admin
-- `bob@vulnbazaar.test` / `bob123` — customer
+- `alice@vulnbazaar.test` / `alice123` - admin
+- `bob@vulnbazaar.test` / `bob123` - customer
 
 ## What's inside (VulnBazaar)
 
