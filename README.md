@@ -62,7 +62,7 @@ the LLM step.
 
 ## Status
 
-Phase 1 complete — breakable app + scanner pipeline + report template.  
+Phase 1 complete - breakable app + scanner pipeline + report template.  
 Next: Phase 2 honeypot lab, Phase 3 LLM red-teaming suite.
 
 ⚠️ Deliberately insecure. Run locally only; never expose to the internet.
