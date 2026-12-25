@@ -1,0 +1,36 @@
+rules:
+  - id: vulnbazaar-weak-jwt-secret
+    languages: [python]
+    severity: ERROR
+    message: JWT_SECRET is a static weak default and can be forged by anyone (VB-01). Use a strong random secret from a secrets manager, never committed.
+    patterns:
+      - pattern: 'JWT_SECRET=bazaar-super-secret'
+  - id: vulnbazaar-committed-aws-key
+    languages: [python]
+    severity: ERROR
+    message: Hard-coded AWS access key / secret in backend/.env (secret scanner bait). Never commit real credentials.
+    patterns:
+      - pattern: 'AKIAIOSFODNN7EXAMPLE'
+  - id: vulnbazaar-committed-github-token
+    languages: [python]
+    severity: ERROR
+    message: Hard-coded GitHub token in backend/.env.
+    patterns:
+      - pattern: 'ghp_FakeFakeFakeFakeFakeFakeFakeFakeFakeFake'
+  - id: vulnbazaar-raw-sql-injection
+    languages: [python]
+    severity: ERROR
+    message: Raw SQL with user input interpolated via f-string — SQL injection (VB-04). Use bound parameters or the ORM.
+    patterns:
+      - pattern-either:
+          - pattern: f"SELECT ... LIKE '%{...}%' ..."
+          - pattern: f"WHERE ... LIKE '%{...}%' ..."
+  - id: vulnbazaar-mass-assignment
+    languages: [python]
+    severity: WARNING
+    message: Blind setattr on user-controlled JSON fields allows role escalation (VB-07). Explicitly allow-list updatable fields.
+    patterns:
+      - pattern: |
+          for key, value in body.items():
+              ...
+              setattr(user, key, value)

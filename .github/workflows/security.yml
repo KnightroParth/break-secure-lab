@@ -1,0 +1,67 @@
+name: Security Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  vuln-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # --- SAST: Semgrep (custom rules + secrets) -------------------------
+      - name: Run Semgrep SAST
+        returntocheck: ignore
+        run: |
+          python -m pip install semgrep==1.56.0 || true
+          python -m semgrep --config .semgrep/rules.yaml --config auto --json --output pipeline/findings/semgrep.json . || true
+
+      # --- Secrets: Gitleaks ----------------------------------------------
+      - name: Run Gitleaks
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.18.2/gitleaks_8.18.2_linux_x64.tar.gz | tar -xz
+          ./gitleaks detect --source . --report-format json --report-path pipeline/findings/gitleaks.json --exit-code 0 || true
+          chmod +x ./gitleaks
+
+      # --- Dependency scan: Trivy -----------------------------------------
+      - name: Run Trivy dependency scan
+        run: |
+          sudo apt-get install -y wget apt-transport-https gnupg lsb-release
+          wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | gpg --dearmor -o /usr/share/keyrings/trivy.gpg
+          echo "deb [signed-by=/usr/share/keyrings/trivy.gpg] https://aquasecurity.github.io/trivy-repo/deb $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/trivy.list
+          sudo apt-get update && sudo apt-get install -y trivy
+          trivy fs --skip-dirs .git --format json --output pipeline/findings/trivy.json . || true
+
+      # --- Upload findings as artifacts -----------------------------------
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: security-findings
+          path: pipeline/findings/
+          retention-days: 30
+
+  triage:
+    needs: [vuln-scan]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install deps
+        run: |
+          pip install httpx==0.28.1
+
+      - name: Download findings artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: security-findings
+          path: pipeline/findings/
+
+      - name: LLM triage summary (Groq)
+        id: triage
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: |
+          python pipeline/triage.py || true
