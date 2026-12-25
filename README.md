@@ -1,4 +1,4 @@
-# Break & Secure Lab — VulnBazaar
+# Break & Secure Lab - VulnBazaar
 
 A deliberately vulnerable e-commerce app (Next.js + FastAPI) with **eleven planted
 vulnerabilities**, an automated scanner pipeline, LLM triage, and a full
