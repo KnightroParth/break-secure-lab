@@ -60,9 +60,4 @@ Unique findings are triaged by an LLM (`pipeline/triage.py`) into CWE/OWASP-mapp
 explanations with fix suggestions. Set `GROQ_API_KEY` as a repo secret to enable
 the LLM step.
 
-## Status
-
-Phase 1 complete - breakable app + scanner pipeline + report template.  
-Next: Phase 2 honeypot lab, Phase 3 LLM red-teaming suite.
-
 ⚠️ Deliberately insecure. Run locally only; never expose to the internet.
